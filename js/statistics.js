@@ -1,3 +1,4 @@
+import { esc } from "./escape.js";
 import { calculateProgram, getAll } from "./storage.js";
 
 let chartInstances = [];
@@ -171,7 +172,7 @@ export async function renderStatisticsPage() {
     historyList.innerHTML = history.length
       ? history.slice().reverse().map((item) => `
         <div class="plan-item">
-          <strong>${item.programName}</strong>
+          <strong>${esc(item.programName)}</strong>
           <p>${new Date(item.date).toLocaleString("fr-FR")} · ${formatDuration(item.duration)} · ${item.xp} XP</p>
         </div>`).join("")
       : `<div class="empty-state">L'historique apparaîtra après ta première séance terminée.</div>`;

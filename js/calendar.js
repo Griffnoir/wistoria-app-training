@@ -1,3 +1,4 @@
+import { esc } from "./escape.js";
 import { getAll, putItem, uid } from "./storage.js";
 import { toast } from "./notifications.js";
 
@@ -19,7 +20,7 @@ function renderProgramOptions() {
   const select = document.getElementById("planProgram");
   if (!select) return;
   select.innerHTML = `<option value="">Aucun</option>` + programs
-    .map((program) => `<option value="${program.id}">${program.name}</option>`)
+    .map((program) => `<option value="${esc(program.id)}">${esc(program.name)}</option>`)
     .join("");
 }
 
@@ -61,7 +62,7 @@ function renderPlans() {
   const markup = plans.length
     ? plans.slice().sort((a, b) => a.date.localeCompare(b.date)).map((plan) => {
       const program = programs.find((item) => item.id === plan.programId);
-      return `<div class="plan-item"><strong>${plan.title}</strong><p>${new Date(plan.date).toLocaleDateString("fr-FR")} ${program ? `· ${program.name}` : ""}</p></div>`;
+      return `<div class="plan-item"><strong>${esc(plan.title)}</strong><p>${new Date(plan.date).toLocaleDateString("fr-FR")} ${program ? `· ${esc(program.name)}` : ""}</p></div>`;
     }).join("")
     : `<div class="empty-state">Aucun objectif planifié pour le moment.</div>`;
   if (list) list.innerHTML = markup;
@@ -70,7 +71,7 @@ function renderPlans() {
     const key = dateKey(new Date());
     const items = plans.filter((plan) => plan.date === key);
     todayPlans.innerHTML = items.length
-      ? items.map((plan) => `<div class="plan-item"><strong>${plan.title}</strong><p>Aujourd'hui</p></div>`).join("")
+      ? items.map((plan) => `<div class="plan-item"><strong>${esc(plan.title)}</strong><p>Aujourd'hui</p></div>`).join("")
       : `<div class="empty-state">Rien de planifié aujourd'hui. Tu peux ajouter un objectif dans le calendrier.</div>`;
   }
 }

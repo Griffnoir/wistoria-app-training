@@ -1,3 +1,5 @@
+import { onDoc } from "./ondoc.js";
+import { esc } from "./escape.js";
 import { getAll, getPrefs, putItem, savePrefs, deleteItem, uid } from "./storage.js";
 import { toast } from "./notifications.js";
 
@@ -290,14 +292,14 @@ function renderTrackList() {
   list.innerHTML = filtered.length
     ? filtered.map((track) => `
       <article class="track-item">
-        <input type="checkbox" data-track-check="${track.id}" aria-label="Sélectionner ${track.title}">
+        <input type="checkbox" data-track-check="${esc(track.id)}" aria-label="Sélectionner ${esc(track.title)}">
         <div>
-          <strong>${track.title}</strong>
-          <span>${track.artist} · ${track.category} · ${track.type || "audio"}</span>
+          <strong>${esc(track.title)}</strong>
+          <span>${esc(track.artist)} · ${esc(track.category)} · ${esc(track.type || "audio")}</span>
         </div>
         <div class="toolbar">
-          <button class="btn" data-play-track="${track.id}">Lire</button>
-          <button class="btn warning" data-delete-track="${track.id}">Supprimer</button>
+          <button class="btn" data-play-track="${esc(track.id)}">Lire</button>
+          <button class="btn warning" data-delete-track="${esc(track.id)}">Supprimer</button>
         </div>
       </article>`).join("")
     : `<div class="empty-state">Importe des fichiers MP3, WAV ou OGG pour créer ta bibliothèque locale.</div>`;
@@ -312,10 +314,10 @@ function renderAutoPlaylists() {
       <article class="playlist-card">
         <div>
           <span class="nav-icon">${category.icon}</span>
-          <h3>${category.name}</h3>
+          <h3>${esc(category.name)}</h3>
           <p>${category.mood}</p>
         </div>
-        <button class="btn" data-play-category="${category.name}">${count || "Tout"} piste${count > 1 ? "s" : ""}</button>
+        <button class="btn" data-play-category="${esc(category.name)}">${count || "Tout"} piste${count > 1 ? "s" : ""}</button>
       </article>`;
   }).join("");
 }
@@ -475,7 +477,7 @@ async function renderSpotifyPlaylists() {
   if (!data?.items) return;
   list.innerHTML = data.items.map((playlist) => `
     <div class="plan-item">
-      <strong>${playlist.name}</strong>
+      <strong>${esc(playlist.name)}</strong>
       <p>${playlist.tracks.total} titres · Spotify</p>
       <div class="toolbar">
         <a class="btn" href="${playlist.external_urls.spotify}" target="_blank" rel="noreferrer">Ouvrir</a>
@@ -521,7 +523,7 @@ function loadSpotifySdk() {
 }
 
 function attachMusicEvents() {
-  document.addEventListener("click", async (event) => {
+  onDoc("music1", async (event) => {
     const action = event.target.dataset.musicAction;
     if (action === "play") await togglePlay();
     if (action === "prev") await nextTrack(-1);
@@ -622,7 +624,7 @@ export async function initMusicPage() {
     audio.currentTime = (Number(event.target.value) / 100) * audio.duration;
   });
 
-  document.addEventListener("click", async (event) => {
+  onDoc("music2", async (event) => {
     const playId = event.target.dataset.playTrack;
     const deleteId = event.target.dataset.deleteTrack;
     const category = event.target.dataset.playCategory;

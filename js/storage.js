@@ -153,7 +153,7 @@ export function getActiveProgram() {
 }
 
 export async function exportData() {
-  const [programs, history, plans, records, musicTracks, musicPlaylists] = await Promise.all(
+  const [programs, history, plans, records, musicTracks, musicPlaylists, activities] = await Promise.all(
     STORES.map((store) => getAll(store))
   );
 
@@ -169,7 +169,8 @@ export async function exportData() {
       ...track,
       hasAudioFile: Boolean(blob)
     })),
-    musicPlaylists
+    musicPlaylists,
+    activities
   };
 }
 
@@ -182,7 +183,8 @@ export async function importData(data) {
     ["history", data.history || []],
     ["plans", data.plans || []],
     ["records", data.records || []],
-    ["musicPlaylists", data.musicPlaylists || []]
+    ["musicPlaylists", data.musicPlaylists || []],
+    ["activities", data.activities || []]
   ];
 
   for (const [store, rows] of imports) {

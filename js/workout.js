@@ -1,3 +1,5 @@
+import { onDoc } from "./ondoc.js";
+import { esc } from "./escape.js";
 import {
   calculateProgram,
   createProgramFromGoal,
@@ -86,25 +88,25 @@ function renderPrograms() {
   list.innerHTML = filtered.map((program) => {
     const calc = calculateProgram(program);
     return `
-      <article class="program-card" data-program-id="${program.id}">
+      <article class="program-card" data-program-id="${esc(program.id)}">
         <header>
           <div>
-            <h3>${program.favorite ? "★ " : ""}${program.name}</h3>
-            <p>${program.description || "Programme personnalisé"}</p>
+            <h3>${program.favorite ? "★ " : ""}${esc(program.name)}</h3>
+            <p>${esc(program.description || "Programme personnalisé")}</p>
           </div>
-          <button class="btn icon-btn" data-favorite="${program.id}" aria-label="Favori">★</button>
+          <button class="btn icon-btn" data-favorite="${esc(program.id)}" aria-label="Favori">★</button>
         </header>
         <div class="chips">
-          <span class="chip teal">${program.goal}</span>
-          <span class="chip">${program.level}</span>
+          <span class="chip teal">${esc(program.goal)}</span>
+          <span class="chip">${esc(program.level)}</span>
           <span class="chip amber">${calc.totalMinutes} min</span>
           <span class="chip">${calc.exerciseCount} exercices</span>
         </div>
         <div class="toolbar">
-          <button class="btn" data-edit="${program.id}">Modifier</button>
-          <button class="btn primary" data-start="${program.id}">Lancer</button>
-          <button class="btn" data-duplicate="${program.id}">Dupliquer</button>
-          <button class="btn warning" data-delete="${program.id}">Supprimer</button>
+          <button class="btn" data-edit="${esc(program.id)}">Modifier</button>
+          <button class="btn primary" data-start="${esc(program.id)}">Lancer</button>
+          <button class="btn" data-duplicate="${esc(program.id)}">Dupliquer</button>
+          <button class="btn warning" data-delete="${esc(program.id)}">Supprimer</button>
         </div>
       </article>`;
   }).join("");
@@ -117,7 +119,7 @@ function renderSummary() {
   node.innerHTML = `
     <div class="metric panel"><span class="label">Durée estimée</span><strong>${calc.totalMinutes}</strong><small>minutes</small></div>
     <div class="metric panel"><span class="label">Exercices</span><strong>${calc.exerciseCount}</strong><small>${calc.setCount} séries</small></div>
-    <div class="metric panel"><span class="label">Difficulté</span><strong>${calc.difficulty}</strong><small>${selectedProgram.level}</small></div>
+    <div class="metric panel"><span class="label">Difficulté</span><strong>${calc.difficulty}</strong><small>${esc(selectedProgram.level)}</small></div>
     <div class="metric panel"><span class="label">Muscles</span><strong>${calc.categories.length}</strong><small>${calc.categories.join(", ") || "À définir"}</small></div>`;
 }
 
@@ -130,28 +132,28 @@ function renderExercises() {
   }
 
   list.innerHTML = selectedProgram.exercises.map((exercise, index) => `
-    <article class="exercise-card" draggable="true" data-exercise-id="${exercise.id}" data-index="${index}">
+    <article class="exercise-card" draggable="true" data-exercise-id="${esc(exercise.id)}" data-index="${index}">
       <div class="exercise-thumb">
-        ${exercise.media ? `<img src="${exercise.media}" alt="">` : `<strong>${exerciseIcon(exercise.category)}</strong>`}
+        ${exercise.media ? `<img src="${esc(exercise.media)}" alt="">` : `<strong>${exerciseIcon(exercise.category)}</strong>`}
       </div>
       <div>
         <header>
           <div>
-            <h3>${exercise.name}</h3>
+            <h3>${esc(exercise.name)}</h3>
             <p>${exercise.description || exercise.target || ""}</p>
           </div>
-          <span class="chip teal">${exercise.category}</span>
+          <span class="chip teal">${esc(exercise.category)}</span>
         </header>
         <div class="chips">
           <span class="chip">${exercise.duration}s</span>
           <span class="chip">${exercise.sets} séries</span>
           <span class="chip">${exercise.rest}s repos</span>
-          <span class="chip amber">${exercise.target || "Objectif libre"}</span>
+          <span class="chip amber">${esc(exercise.target || "Objectif libre")}</span>
         </div>
         <div class="exercise-actions">
-          <button class="btn" data-edit-exercise="${exercise.id}">Modifier</button>
-          <button class="btn" data-copy-exercise="${exercise.id}">Dupliquer</button>
-          <button class="btn warning" data-remove-exercise="${exercise.id}">Supprimer</button>
+          <button class="btn" data-edit-exercise="${esc(exercise.id)}">Modifier</button>
+          <button class="btn" data-copy-exercise="${esc(exercise.id)}">Dupliquer</button>
+          <button class="btn warning" data-remove-exercise="${esc(exercise.id)}">Supprimer</button>
         </div>
       </div>
     </article>`).join("");
@@ -253,7 +255,7 @@ export async function initWorkoutPage() {
     renderSummary();
   });
 
-  document.addEventListener("click", async (event) => {
+  onDoc("workout1", async (event) => {
     const target = event.target;
     const edit = target.dataset.edit;
     const start = target.dataset.start;

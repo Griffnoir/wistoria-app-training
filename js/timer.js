@@ -1,3 +1,4 @@
+import { esc } from "./escape.js";
 import { getActiveProgram, getItem, saveSessionHistory } from "./storage.js";
 import { beep, speak, vibrate } from "./sound.js";
 import { toast } from "./notifications.js";
@@ -203,6 +204,7 @@ function formatSeconds(seconds) {
 }
 
 function renderSnapshot(snapshot) {
+  if (!document.getElementById("timerNumber")) return; // page quittée : le minuteur continue
   const current = snapshot.current;
   const exercise = current?.exercise;
   const image = document.getElementById("sessionImage");
@@ -220,7 +222,7 @@ function renderSnapshot(snapshot) {
   const chips = document.getElementById("sessionChips");
   if (chips) {
     chips.innerHTML = current
-      ? `<span class="chip teal">${snapshot.program.name}</span><span class="chip amber">${exercise.category}</span><span class="chip">${current.type === "rest" ? "Repos" : "Travail"}</span>`
+      ? `<span class="chip teal">${esc(snapshot.program.name)}</span><span class="chip amber">${esc(exercise.category)}</span><span class="chip">${current.type === "rest" ? "Repos" : "Travail"}</span>`
       : "";
   }
 }

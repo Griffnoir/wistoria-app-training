@@ -1,3 +1,4 @@
+import { esc } from "./escape.js";
 // app.js - Version corrigée
 
 import { observeCards } from "./animation.js";
@@ -26,15 +27,10 @@ let loaderTimer;
 let deferredInstallPrompt = null;
 
 const navItems = [
-  ["index.html", "H", "Accueil", "home"],
-  ["dashboard.html", "D", "Tableau de bord", "dashboard"],
-  ["workout.html", "W", "Mes entrainements", "workout"],
-  ["session.html", "T", "Session active", "session"],
-  ["music.html", "M", "Musique", "music"],
-  ["calendar.html", "C", "Calendrier", "calendar"],
-  ["statistics.html", "S", "Statistiques", "statistics"],
-  ["settings.html", "P", "Parametres", "settings"],
-  ["activity.html", "A", "Activité", "activity"]
+  ["index.html#accueil", "🏠", "Accueil", "home"],
+  ["index.html#seance", "⏱️", "Séance", "session"],
+  ["music.html", "🎵", "Musique", "music"],
+  ["activity.html", "🏃", "Activité", "activity"]
 ];
 
 const pageExtras = ["exerciseDialog", "planDialog"];
@@ -54,7 +50,7 @@ function ensureLoader() {
     <section class="loader-card">
       <div class="loader-mark"><img src="assets/icons/icon.svg" alt=""></div>
       <h2>Wistoria Training</h2>
-      <p data-loader-message>Preparation de ton espace d'entrainement.</p>
+      <p data-loader-message>Préparation de ton espace d’entraînement.</p>
       <div class="loader-progress" aria-hidden="true"><span></span></div>
     </section>`;
   document.body.append(loader);
@@ -116,7 +112,7 @@ function renderNavigation() {
 }
 
 function canRoute(url) {
-  return location.protocol !== "file:" && url.origin === location.origin && /\.html$/.test(url.pathname);
+  return location.protocol !== "file:" && currentPage !== "activity" && !url.pathname.endsWith("activity.html") && url.origin === location.origin && /\.html$/.test(url.pathname);
 }
 
 async function navigateTo(href, options = {}) {
@@ -163,6 +159,7 @@ async function navigateTo(href, options = {}) {
       document.title = nextDocument.title;
       document.body.classList.remove("nav-open");
       renderNavigation();
+      window.scrollTo(0, 0);
     };
 
     if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -217,9 +214,9 @@ function attachGlobalActions() {
   document.addEventListener("click", async (event) => {
     const target = event.target;
     if (target.matches("[data-quick-session]")) {
-      const program = await createProgramFromGoal("Mobilite");
+      const program = await createProgramFromGoal("Mobilité");
       setActiveProgram(program.id);
-      toast("Seance rapide creee.");
+      toast("Séance rapide créée.");
       await navigateTo("session.html");
     }
 
@@ -258,7 +255,7 @@ async function exportJson() {
   link.download = `wistoria-backup-${new Date().toISOString().slice(0, 10)}.json`;
   link.click();
   URL.revokeObjectURL(link.href);
-  toast("Export JSON genere.");
+  toast("Export JSON généré.");
 }
 
 function initSettingsPage() {
@@ -443,17 +440,17 @@ async function renderHome() {
         <article class="program-card">
           <header>
             <div>
-              <h3>${program.name}</h3>
-              <p>${program.description || "Routine personnalisee"}</p>
+              <h3>${esc(program.name)}</h3>
+              <p>${esc(program.description || "Routine personnalisée")}</p>
             </div>
           </header>
           <div class="chips">
-            <span class="chip teal">${program.goal}</span>
+            <span class="chip teal">${esc(program.goal)}</span>
             <span class="chip amber">${calc.totalMinutes} min</span>
             <span class="chip">${calc.difficulty}</span>
           </div>
           <div class="toolbar">
-            <button class="btn primary" data-home-start="${program.id}">Lancer</button>
+            <button class="btn primary" data-home-start="${esc(program.id)}">Lancer</button>
             <a class="btn" href="workout.html">Modifier</a>
           </div>
         </article>`;
@@ -519,7 +516,7 @@ async function registerServiceWorker() {
 }
 
 async function init() {
-  showLoader("Preparation de ton espace d'entrainement.");
+  showLoader("Préparation de ton espace d’entraînement.");
   applyTheme();
   renderNavigation();
   attachGlobalActions();

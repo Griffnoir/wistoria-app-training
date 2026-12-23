@@ -1,3 +1,4 @@
+import { esc } from "./escape.js";
 // js/activity.js - Version finale avec menus déroulants, correction des z-index et agrandissement
 
 import { getAll, getPrefs, putItem, uid } from "./storage.js";
@@ -870,13 +871,13 @@ async function shareActivity() {
 async function renderStepsChart() {
   if (!stepsChartCanvas) return;
   if (typeof Chart === 'undefined') {
-    stepsChartCanvas.parentNode.innerHTML = `<div class="empty-state">📊 Chart.js non chargé</div>`;
+    console.warn("Graphique indisponible", e);
     return;
   }
   try {
     const activities = await getAll("activities");
     if (!activities || activities.length === 0) {
-      stepsChartCanvas.parentNode.innerHTML = `<div class="empty-state">Pas encore de données.</div>`;
+      console.warn("Graphique indisponible", e);
       return;
     }
     const last30 = activities.slice(-30);
@@ -897,7 +898,7 @@ async function renderStepsChart() {
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
     });
   } catch (e) {
-    stepsChartCanvas.parentNode.innerHTML = `<div class="empty-state">Erreur graphique</div>`;
+    console.warn("Graphique indisponible", e);
   }
 }
 
@@ -922,7 +923,7 @@ async function loadHistory() {
             <strong>${typeEmoji} ${date} à ${time}</strong>
             <span>${act.steps} pas · ${act.distance.toFixed(2)} km · ${act.calories} kcal · ${dur} ${goalText}</span>
           </div>
-          <span class="badge">${act.type || "marche"}</span>
+          <span class="badge">${esc(act.type || "marche")}</span>
         </div>
       `;
     }).join("");
@@ -941,7 +942,7 @@ function retryMap() {
   toast("Rechargement de la carte...");
   if (typeof L === "undefined") {
     const script = document.createElement("script");
-    script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    script.src = "assets/leaflet/leaflet.js";
     script.onload = initMap;
     document.head.appendChild(script);
   } else {
@@ -1102,7 +1103,7 @@ export function initActivityPage() {
     console.warn("⚠️ Leaflet non disponible, chargement dynamique...");
     if (mapPlaceholder) mapPlaceholder.style.display = "grid";
     const script = document.createElement("script");
-    script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    script.src = "assets/leaflet/leaflet.js";
     script.onload = () => {
       console.log("✅ Leaflet chargé dynamiquement, initMap()");
       initMap();

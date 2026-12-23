@@ -1,3 +1,4 @@
+import { onDoc } from "./ondoc.js";
 const MANUAL_SEEN_KEY = "wistoria:manualTutorialSeen";
 
 let manualSections = [];
@@ -103,7 +104,7 @@ export function initManualPage() {
     }
   });
 
-  document.addEventListener("click", (event) => {
+  onDoc("manual1", (event) => {
     if (event.target.matches("[data-close-tutorial]")) {
       event.target.closest(".manual-tutorial")?.remove();
     }
