@@ -1,3 +1,4 @@
+import { navHTML } from "./nav.js";
 import { esc } from "./escape.js";
 // app.js - Version corrigée
 
@@ -104,11 +105,7 @@ function renderNavigation() {
       </div>`;
   }
 
-  if (bottom) {
-    bottom.innerHTML = navItems.map(([href, icon, label, key]) =>
-      `<a class="${currentPage === key ? "active" : ""}" href="${href}" aria-label="${label}" data-nav="${key}">${icon}</a>`
-    ).join("");
-  }
+  if (bottom) bottom.innerHTML = navHTML("plus");
 }
 
 function canRoute(url) {

@@ -1,6 +1,9 @@
-const CACHE_NAME = "wistoria-training-v12";
+const CACHE_NAME = "wistoria-training-v14";
 const APP_SHELL = [
   "./",
+  "./js/nav.js",
+  "./css/nav.css",
+  "./css/unify.css",
   "./css/app.css",
   "./js/main.js",
   "./css/theme.css",

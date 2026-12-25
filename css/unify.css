@@ -1,0 +1,7 @@
+/* Musique et Activité : mêmes couleurs et même navigation que le reste */
+:root{--bg:#14161f;--bg-soft:#1a1d29;--panel:#1e2130;--panel-strong:#272b3d;--line:#383d55;--text:#f6f5f0;--muted:#aeb2c6;--teal:#35d6b9;--radius:10px}
+[data-theme=light]{--bg:#f2f3f6;--bg-soft:#e8eaf0;--panel:#fff;--panel-strong:#e8eaf0;--line:#cfd3df;--text:#14161f;--muted:#555b70;--teal:#08705f}
+.sidebar,.mobile-menu,.topbar h1::after{display:none!important}
+.app-shell{display:block!important}
+.main{max-width:960px;margin:auto!important;padding-bottom:190px!important}
+.panel{border-radius:var(--radius)}
